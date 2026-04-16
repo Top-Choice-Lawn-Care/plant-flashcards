@@ -1,0 +1,901 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Central Texas Plant ID — Top Choice Austin</title>
+  <style>
+    /* ── Reset & Base ── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #1a2e1a;
+      color: #f0ede8;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px 16px 40px;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* ── Header ── */
+    header {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+    header h1 {
+      font-size: 1.4rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      color: #c8e6a0;
+    }
+    header p {
+      font-size: 0.8rem;
+      color: #8aab6e;
+      margin-top: 4px;
+    }
+
+    /* ── Progress ── */
+    .progress {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 20px;
+      font-size: 0.85rem;
+      color: #8aab6e;
+    }
+    .progress-bar {
+      flex: 1;
+      max-width: 260px;
+      height: 6px;
+      background: #2e4a2e;
+      border-radius: 3px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      background: #6dbf3e;
+      border-radius: 3px;
+      transition: width 0.4s ease;
+    }
+    .progress-label {
+      font-weight: 600;
+      color: #c8e6a0;
+      min-width: 48px;
+      text-align: right;
+    }
+
+    /* ── Card Scene ── */
+    .scene {
+      width: 100%;
+      max-width: 480px;
+      height: 520px;
+      perspective: 1000px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .card {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      transform-style: preserve-3d;
+      transition: transform 0.55s cubic-bezier(0.4, 0.2, 0.2, 1);
+      border-radius: 18px;
+    }
+    .card.flipped { transform: rotateY(180deg); }
+
+    .card-face {
+      position: absolute;
+      inset: 0;
+      border-radius: 18px;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      overflow: hidden;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.5);
+    }
+
+    /* ── Front Face ── */
+    .card-front {
+      background: #0f1f0f;
+      display: flex;
+      flex-direction: column;
+    }
+    .card-front .plant-image {
+      flex: 1;
+      min-height: 0;
+      overflow: hidden;
+    }
+    .card-front .plant-image img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .card-front .front-label {
+      background: linear-gradient(135deg, #1a3a1a, #223322);
+      padding: 18px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      border-top: 1px solid #3a5a3a;
+    }
+    .card-front .front-label .question {
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: #c8e6a0;
+    }
+    .card-front .front-label .tap-hint {
+      font-size: 0.7rem;
+      color: #6a9a5a;
+      white-space: nowrap;
+    }
+
+    /* ── Back Face ── */
+    .card-back {
+      background: linear-gradient(160deg, #1a3a1a 0%, #0f2a0f 100%);
+      transform: rotateY(180deg);
+      display: flex;
+      flex-direction: column;
+      padding: 24px 22px;
+      gap: 14px;
+      overflow-y: auto;
+    }
+
+    .back-name {
+      border-bottom: 1px solid #3a5a3a;
+      padding-bottom: 12px;
+    }
+    .back-name .common {
+      font-size: 1.45rem;
+      font-weight: 700;
+      color: #c8e6a0;
+      line-height: 1.2;
+    }
+    .back-name .botanical {
+      font-size: 0.82rem;
+      color: #7aaa5a;
+      font-style: italic;
+      margin-top: 3px;
+    }
+
+    .detail-row {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .detail-row .label {
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #6a8a5a;
+      font-weight: 700;
+    }
+    .detail-row .value {
+      font-size: 0.92rem;
+      color: #dff0cf;
+      line-height: 1.45;
+    }
+
+    .id-tips {
+      background: rgba(106, 191, 62, 0.1);
+      border-left: 3px solid #6dbf3e;
+      border-radius: 0 8px 8px 0;
+      padding: 10px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .id-tips .label {
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #6dbf3e;
+      font-weight: 700;
+      margin-bottom: 2px;
+    }
+    .id-tips .tip {
+      font-size: 0.9rem;
+      color: #dff0cf;
+      line-height: 1.4;
+    }
+    .id-tips .tip::before {
+      content: "→ ";
+      color: #6dbf3e;
+      font-weight: 700;
+    }
+
+    .back-tap-hint {
+      font-size: 0.7rem;
+      color: #4a6a4a;
+      text-align: center;
+      margin-top: auto;
+    }
+
+    /* ── Navigation ── */
+    nav {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin-top: 24px;
+    }
+    nav button {
+      background: #2e4a2e;
+      color: #c8e6a0;
+      border: 1px solid #3a5a3a;
+      border-radius: 50px;
+      padding: 12px 28px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.1s;
+    }
+    nav button:active { transform: scale(0.96); }
+    nav button:hover { background: #3a5e3a; }
+    nav button:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+    .card-counter {
+      font-size: 0.85rem;
+      color: #6a8a5a;
+      min-width: 52px;
+      text-align: center;
+    }
+
+    /* ── Keyboard hint ── */
+    .keyboard-hint {
+      margin-top: 14px;
+      font-size: 0.7rem;
+      color: #3a5a3a;
+    }
+
+    /* ── Responsive tweaks ── */
+    @media (max-width: 400px) {
+      .scene { height: 480px; }
+      .back-name .common { font-size: 1.25rem; }
+    }
+    @media (min-width: 600px) {
+      .scene { height: 560px; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>🌿 Central Texas Plant ID</h1>
+  <p>Top Choice Austin — Field Training</p>
+</header>
+
+<div class="progress">
+  <div class="progress-bar">
+    <div class="progress-fill" id="progressFill" style="width: 9.09%"></div>
+  </div>
+  <span class="progress-label" id="progressLabel">1 / 11</span>
+</div>
+
+<div class="scene" id="scene" onclick="flipCard()" role="button" aria-label="Flip card">
+  <div class="card" id="card">
+
+    <!-- FRONT -->
+    <div class="card-face card-front">
+      <div class="plant-image">
+        <img id="cardImage" src="" alt="Plant photo" />
+      </div>
+      <div class="front-label">
+        <span class="question">🌱 What is this plant?</span>
+        <span class="tap-hint">Tap to reveal ▶</span>
+      </div>
+    </div>
+
+    <!-- BACK -->
+    <div class="card-face card-back">
+      <div class="back-name">
+        <div class="common" id="backCommon"></div>
+        <div class="botanical" id="backBotanical"></div>
+      </div>
+
+      <div class="detail-row">
+        <span class="label">Bloom</span>
+        <span class="value" id="backBloom"></span>
+      </div>
+
+      <div class="detail-row">
+        <span class="label">Why it's everywhere in Austin</span>
+        <span class="value" id="backWhy"></span>
+      </div>
+
+      <div class="id-tips">
+        <div class="label">🔍 ID Tips</div>
+        <div id="backTips"></div>
+      </div>
+
+      <div class="back-tap-hint">Tap to flip back</div>
+    </div>
+
+  </div>
+</div>
+
+<nav>
+  <button id="btnPrev" onclick="prevCard()" disabled>← Prev</button>
+  <span class="card-counter" id="cardCounter">1 / 11</span>
+  <button id="btnNext" onclick="nextCard()">Next →</button>
+</nav>
+
+<div class="keyboard-hint">← → arrow keys to navigate · Space to flip</div>
+
+<script>
+  const plants = [
+    {
+      common: "Lantana",
+      botanical: "Lantana camara",
+      image: "https://upload.wikimedia.org/wikipedia/commons/thumb/5/52/LantanaFlowerLeaves.jpg/960px-LantanaFlowerLeaves.jpg",
+      bloom: "Multi-colored clusters (yellow, orange, red, pink) — spring through frost",
+      why: "Bulletproof drought tolerance, attracts butterflies and pollinators, long bloom season. A workhorse of Austin residential beds.",
+      tips: [
+        "Flower clusters change color as they age — multiple colors on one plant at once is the giveaway",
+        "Crush a leaf — it has a strong, distinctly pungent smell unlike most landscape plants"
+      ]
+    },
+    {
+      common: "Texas Sage / Cenizo",
+      botanical: "Leucophyllum frutescens",
+      image: "https://upload.wikimedia.org/wikipedia/commons/4/4d/Leucophyllum_frutescens_%28Purple_Sage%29_W2_IMG_1125.jpg",
+      bloom: "Purple/lavender — blooms in bursts after rain or humidity spikes, summer–fall",
+      why: "Extreme drought tolerance, silvery-gray foliage year-round, stunning when it blooms en masse. One of the most used shrubs in Central Texas xeriscaping.",
+      tips: [
+        "Silver-gray fuzzy leaves — almost looks dusty or frosted year-round",
+        "\"Barometer bush\" — blooms a day or two after high humidity, almost like clockwork"
+      ]
+    },
+    {
+      common: "Mexican Bush Sage",
+      botanical: "Salvia leucantha",
+      image: "https://upload.wikimedia.org/wikipedia/commons/thumb/6/6a/Salvia_leucantha_%28Mexican_Bush_Sage%29.jpg/960px-Salvia_leucantha_%28Mexican_Bush_Sage%29.jpg",
+      bloom: "Purple/white fuzzy spikes — late summer through fall (Sept–Nov peak)",
+      why: "Spectacular fall color when little else blooms, attracts hummingbirds and butterflies. Grows large fast (4–5 ft) and fills space efficiently.",
+      tips: [
+        "Long, velvety purple flower spikes — soft and fuzzy to the touch",
+        "Gray-green leaves, large mounding shape; dies back in winter but returns reliably"
+      ]
+    },
+    {
+      common: "Esperanza / Yellow Bells",
+      botanical: "Tecoma stans",
+      image: "https://upload.wikimedia.org/wikipedia/commons/thumb/6/69/Tecoma_Stans_%28Yellow_Elder%29_%2828863456756%29.jpg/960px-Tecoma_Stans_%28Yellow_Elder%29_%2828863456756%29.jpg",
+      bloom: "Bright yellow trumpet flowers — summer through frost",
+      why: "Showstopper yellow color in the heat of summer when most plants struggle. Fast-growing, drought tolerant once established, hummingbird magnet.",
+      tips: [
+        "Trumpet-shaped yellow flowers in clusters — hard to miss against green foliage",
+        "Compound leaves with serrated leaflets; seed pods are long and thin like string beans in fall"
+      ]
+    },
+    {
+      common: "Turk's Cap",
+      botanical: "Malvaviscus arboreus var. drummondii",
+      image: "https://upload.wikimedia.org/wikipedia/commons/thumb/2/2a/Starr_080716-9482_Malvaviscus_arboreus.jpg/960px-Starr_080716-9482_Malvaviscus_arboreus.jpg",
+      bloom: "Red — midsummer through fall (July–October)",
+      why: "One of the few plants that thrives in deep shade AND drought. Hummingbird favorite. Native to Central Texas — low maintenance, spreads naturally.",
+      tips: [
+        "Hibiscus-like flower that never fully opens — petals stay twisted/rolled into a tube",
+        "Large heart-shaped leaves with a velvety texture; bright red flowers tucked under the leaves"
+      ]
+    },
+    {
+      common: "Red Yucca",
+      botanical: "Hesperaloe parviflora",
+      image: "https://upload.wikimedia.org/wikipedia/commons/thumb/0/0a/Hesperaloe_parviflora.JPG/960px-Hesperaloe_parviflora.JPG",
+      bloom: "Coral-red tubular flowers on tall wands — spring through summer",
+      why: "Evergreen structural interest year-round, nearly zero water once established. Hummingbird magnet, deer resistant. Perfect accent plant for rock gardens and entryways.",
+      tips: [
+        "Strappy grass-like leaves in a basal rosette — NOT a true yucca (leaves are soft, not sharp)",
+        "Coral-pink flower stalks arch gracefully 4–5 ft tall; look for white thread-like fibers along leaf margins"
+      ]
+    },
+    {
+      common: "Autumn Sage",
+      botanical: "Salvia greggii",
+      image: "https://upload.wikimedia.org/wikipedia/commons/thumb/3/36/Salvia_greggii_kz2.jpg/960px-Salvia_greggii_kz2.jpg",
+      bloom: "Red, pink, coral, white, or purple — spring through frost with repeat flushes",
+      why: "Longest bloom season of any Central Texas shrub, hummingbird magnet, extremely drought tolerant. Comes in many colors — red is the classic native form.",
+      tips: [
+        "Small aromatic leaves — crush one and it smells minty/herbal (it's in the mint family)",
+        "Tubular two-lipped flowers; mounding low shrub, typically 2–3 ft; square stems"
+      ]
+    },
+    {
+      common: "Rock Rose",
+      botanical: "Pavonia lasiopetala",
+      image: "https://upload.wikimedia.org/wikipedia/commons/thumb/1/18/Pavonia_lasiopetala%2C_New_Braunfels.jpg/960px-Pavonia_lasiopetala%2C_New_Braunfels.jpg",
+      bloom: "Hot pink with yellow center — spring through fall",
+      why: "2024 Wildflower of the Year (Lady Bird Johnson). Native to the Hill Country limestone, naturally adapted to Austin's rocky soils. Low water, big impact.",
+      tips: [
+        "Pink hibiscus-like flowers (smaller than actual hibiscus) with a bright yellow staminal column in the center",
+        "Velvety, scalloped leaves on woody-at-the-base stems; stays compact and blooms for months"
+      ]
+    },
+    {
+      common: "Inland Sea Oats",
+      botanical: "Chasmanthium latifolium",
+      image: "https://upload.wikimedia.org/wikipedia/commons/thumb/3/30/Chasmanthium_latifolium_Boyle_Park.jpg/960px-Chasmanthium_latifolium_Boyle_Park.jpg",
+      bloom: "Decorative seed heads (green→tan) — summer through fall; not a flowering plant",
+      why: "One of the few grasses that thrives in shade. Blue-green bamboo-like foliage, graceful drooping seed heads, golden fall color. Popular in shady Austin landscapes.",
+      tips: [
+        "Flat, oat-like seed heads dangle from arching stems — distinctive and unmistakable",
+        "Broad flat leaves (unlike most grasses) that look almost bamboo-like; blue-green color"
+      ]
+    },
+    {
+      common: "Gulf Muhly Grass",
+      botanical: "Muhlenbergia capillaris",
+      image: "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d6/Muhlenbergia_capillaris_001.jpg/960px-Muhlenbergia_capillaris_001.jpg",
+      bloom: "Feathery pink/magenta seed cloud — October–November (peak fall show)",
+      why: "The showiest fall ornamental grass in Austin. Mass plantings create a sea of pink mist. Drought tolerant, deer resistant, thrives in full sun on rocky soils.",
+      tips: [
+        "In fall, the entire plant is engulfed in a pink-purple airy cloud of seed heads — looks like it's on fire",
+        "Fine-textured dark green foliage the rest of the year; look for it in sweeping masses along highway medians"
+      ]
+    },
+    {
+      common: "Purple Trailing Lantana",
+      botanical: "Lantana montevidensis",
+      image: "./images/purple-trailing-lantana.jpg",
+      bloom: "Purple/lavender rounded clusters — spring through frost",
+      why: "Versatile drought-tolerant ground cover used throughout Austin beds, slopes, and medians. Stays low, spreads wide, and blooms non-stop. Attracts butterflies.",
+      tips: [
+        "Trailing vine-like stems that hug the ground — key difference from upright Lantana camara",
+        "Small, rounded purple flower clusters close to the ground; leaves are rougher/sandpapery to the touch"
+      ]
+    },
+    {
+      common: "Eastern Redbud",
+      botanical: "Cercis canadensis",
+      image: "./images/eastern-redbud.jpg",
+      bloom: "Magenta/pink-purple flowers — late February through March, before leaves emerge",
+      why: "One of Austin's signature spring trees. Small ornamental tree used in residential and commercial landscapes for dramatic early-season color. Native to Texas, drought tolerant once established.",
+      tips: [
+        "Flowers bloom directly on bare branches and trunk before any leaves appear — that distinctive 'flowers on wood' look is unique",
+        "Heart-shaped leaves emerge after bloom; look for the reddish-brown seed pods that persist through summer"
+      ]
+    },
+    {
+      common: "Live Oak",
+      botanical: "Quercus virginiana",
+      image: "https://upload.wikimedia.org/wikipedia/commons/thumb/e/ee/QuercusVirginiana.jpg/960px-QuercusVirginiana.jpg",
+      bloom: "Inconspicuous (wind-pollinated catkins) — spring; not showy",
+      why: "THE signature tree of Austin and Central Texas. Evergreen (mostly), massive canopy, iconic shape. Used in every high-end residential and commercial project for shade and curb appeal. Lives 300+ years.",
+      tips: [
+        "Small, thick, leathery leaves that stay on year-round (some drop in spring as new growth pushes them off)",
+        "Horizontal branching habit with massive spreading canopy — instantly recognizable silhouette"
+      ]
+    },
+    {
+      common: "Dwarf Yaupon Holly",
+      botanical: "Ilex vomitoria 'Nana'",
+      image: "https://upload.wikimedia.org/wikipedia/commons/thumb/9/92/Ilex_vomitoria_20120415.jpg/960px-Ilex_vomitoria_20120415.jpg",
+      bloom: "Tiny white flowers (spring) followed by red berries on female plants — not the main feature",
+      why: "THE foundation shrub in Austin commercial landscaping. Planted by the thousands in office parks, medians, apartment complexes. Evergreen, compact, bulletproof, takes full sun or shade, never needs replacement.",
+      tips: [
+        "Dense mounding shape that stays naturally compact (1-3 ft) — rarely needs pruning",
+        "Tiny glossy dark green leaves, much smaller than other hollies; look for red berries in fall/winter on mature plants"
+      ]
+    },
+    {
+      common: "Asian Jasmine",
+      botanical: "Trachelospermum asiaticum",
+      image: "https://upload.wikimedia.org/wikipedia/commons/thumb/4/4e/Trachelospermum_asiaticum1.jpg/960px-Trachelospermum_asiaticum1.jpg",
+      bloom: "Small white fragrant flowers (spring) — but usually mowed off in landscape use",
+      why: "The #1 groundcover in Austin. Evergreen, spreads aggressively, takes sun or shade, chokes out weeds. Used under trees, on slopes, in beds everywhere. If it's green and carpeting the ground in Central Texas, it's probably Asian Jasmine.",
+      tips: [
+        "Glossy dark green oval leaves about 1-2 inches long, opposite on woody vines",
+        "Spreads by rooting at nodes along the stems — forms a thick mat that's nearly impossible to kill"
+      ]
+    },
+    {
+      common: "Mexican Sycamore",
+      botanical: "Platanus mexicana",
+      image: "https://upload.wikimedia.org/wikipedia/commons/thumb/9/9a/Platanus_mexicana_Morton_00-0170-1.jpg/960px-Platanus_mexicana_Morton_00-0170-1.jpg",
+      bloom: "Inconspicuous ball-like seed clusters — not ornamental",
+      why: "Fast-growing shade tree planted heavily in Austin commercial projects and new subdivisions. Evergreen in mild winters, tolerates alkaline soil, provides quick canopy. Cheaper and faster than Live Oak.",
+      tips: [
+        "Exfoliating bark in shades of white, gray, and olive — peeling bark is the signature feature",
+        "Large maple-like leaves with 3-5 lobes; stays green year-round in Austin unless it freezes hard"
+      ]
+    },
+    {
+      common: "Desert Willow",
+      botanical: "Chilopsis linearis",
+      image: "https://upload.wikimedia.org/wikipedia/commons/thumb/1/1f/Chilopsis_linearis_01.jpg/960px-Chilopsis_linearis_01.jpg",
+      bloom: "Pink, purple, or white trumpet flowers — late spring through fall",
+      why: "Drought-tolerant small tree perfect for Austin's water restrictions. Used as accent tree in xeriscapes, courtyards, parking lot islands. Long bloom season with showy flowers, minimal water needs once established.",
+      tips: [
+        "Long, narrow willow-like leaves (hence the name) — but it's NOT a true willow",
+        "Orchid-like tubular flowers with frilly edges; look for long thin seed pods that hang through winter"
+      ]
+    },
+    {
+      common: "Vitex / Chaste Tree",
+      botanical: "Vitex agnus-castus",
+      image: "https://upload.wikimedia.org/wikipedia/commons/thumb/b/ba/Vitex_agnus-castus_001.jpg/960px-Vitex_agnus-castus_001.jpg",
+      bloom: "Purple/lavender spikes — May through September, sometimes rebloom",
+      why: "Small multi-trunk tree with stunning purple blooms all summer. Planted everywhere in Austin for color, drought tolerance, and pollinator value. Fast-growing, tough, handles alkaline soil.",
+      tips: [
+        "Palmate compound leaves (5-7 leaflets radiating from one point like fingers) with gray-green color",
+        "Upright purple flower spikes 6-12 inches long; strong sweet fragrance attracts bees"
+      ]
+    },
+    {
+      common: "Possumhaw Holly",
+      botanical: "Ilex decidua",
+      image: "https://upload.wikimedia.org/wikipedia/commons/thumb/8/82/Ilex_decidua_USDA.jpg/960px-Ilex_decidua_USDA.jpg",
+      bloom: "Tiny white flowers (spring) — but the show is the berries",
+      why: "Native deciduous holly planted for winter interest — loses leaves in fall, then covered in bright red or orange berries all winter. Used as accent in commercial landscapes, especially near entries. Wildlife magnet.",
+      tips: [
+        "Loses ALL its leaves in winter (unusual for a holly) — then the bright red or orange berries are spectacular against bare branches",
+        "Small oval leaves with slightly toothed edges; multi-trunk shrub or small tree form"
+      ]
+    },
+    {
+      common: "Flame Acanthus / Hummingbird Bush",
+      botanical: "Anisacanthus quadrifidus var. wrightii",
+      image: "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b5/Anisacanthus_quadrifidus_var_wrightii_1.jpg/960px-Anisacanthus_quadrifidus_var_wrightii_1.jpg",
+      bloom: "Orange-red tubular flowers — summer through fall",
+      why: "Native Texas shrub that blooms in the heat when most plants shut down. Hummingbird magnet, drought tolerant, no maintenance. Planted in native beds, pollinator gardens, commercial xeriscape projects.",
+      tips: [
+        "Bright orange-red tubular flowers clustered at stem tips — glowing in the summer sun",
+        "Narrow opposite leaves, woody stems; dies back to ground in hard freezes but returns from roots"
+      ]
+    },
+    {
+      common: "Mealy Blue Sage",
+      botanical: "Salvia farinacea",
+      image: "https://upload.wikimedia.org/wikipedia/commons/thumb/5/5d/Salvia_farinacea_-_Mealy_Cup_Sage_-_Mealy_Sage_01.jpg/960px-Salvia_farinacea_-_Mealy_Cup_Sage_-_Mealy_Sage_01.jpg",
+      bloom: "Blue-purple spikes — spring through fall",
+      why: "Native Texas perennial used for blue color in beds. Tough, drought tolerant, long bloom season. Mass-planted in commercial landscapes, medians, xeriscapes. The 'mealy' white coating on stems is distinctive.",
+      tips: [
+        "Upright blue-purple flower spikes on stems with a powdery white coating (the 'mealy' part)",
+        "Narrow gray-green leaves; forms clumps 2-3 ft tall; look for the dozens of vertical flower spikes"
+      ]
+    },
+    {
+      common: "Gregg's Mistflower",
+      botanical: "Conoclinium greggii",
+      image: "https://upload.wikimedia.org/wikipedia/commons/thumb/7/71/Conoclinium_greggii_3.jpg/960px-Conoclinium_greggii_3.jpg",
+      bloom: "Blue-purple fuzzy clusters — late summer through fall (Aug-Nov)",
+      why: "Native groundcover/low perennial that blooms when everything else is tired. Monarch butterfly magnet in fall migration. Spreads slowly but reliably, takes sun or part shade. Increasingly popular in Austin native landscapes.",
+      tips: [
+        "Fuzzy blue-purple flower clusters that look like tiny pom-poms — always covered in butterflies in fall",
+        "Low mounding habit (1-2 ft); triangular toothed leaves; smells minty when crushed (it's in the aster family)"
+      ]
+    },
+    {
+      common: "Blackfoot Daisy",
+      botanical: "Melampodium leucanthum",
+      image: "https://upload.wikimedia.org/wikipedia/commons/thumb/5/51/Melampodium_leucanthum_1.jpg/960px-Melampodium_leucanthum_1.jpg",
+      bloom: "White daisy flowers with yellow centers — spring through fall, almost year-round",
+      why: "Low-maintenance native perennial for tough spots — full sun, rocky soil, no water. Used in xeriscapes, parking lot islands, rock gardens. Blooms constantly with zero care. Tough as nails.",
+      tips: [
+        "Classic white daisy flowers about 1 inch across, nearly always in bloom",
+        "Very low compact mound (6-12 inches tall), gray-green narrow leaves; thrives in gravel and neglect"
+      ]
+    },
+    {
+      common: "Horseherb",
+      botanical: "Calyptocarpus vialis",
+      image: "https://upload.wikimedia.org/wikipedia/commons/thumb/3/39/Calyptocarpus_vialis.jpg/960px-Calyptocarpus_vialis.jpg",
+      bloom: "Tiny yellow daisy-like flowers — spring through fall",
+      why: "Native lawn alternative gaining popularity in Austin. Stays low (mowable), spreads to fill in, tolerates foot traffic, needs minimal water. Used in eco-lawns, under trees where grass won't grow, and low-traffic areas.",
+      tips: [
+        "Tiny bright yellow flowers (1/4 inch) scattered across the mat — flowers close up by afternoon",
+        "Low creeping groundcover with small rounded leaves; forms dense mat 2-4 inches tall"
+      ]
+    },
+    {
+      common: "Frog Fruit / Turkey Tangle",
+      botanical: "Phyla nodiflora",
+      image: "https://upload.wikimedia.org/wikipedia/commons/thumb/0/08/Frogfruit_%28Phyla_nodiflora%29_1.jpg/960px-Frogfruit_%28Phyla_nodiflora%29_1.jpg",
+      bloom: "Tiny white/pink flowers in button-like clusters — spring through fall",
+      why: "Native groundcover used as lawn alternative or between stepping stones. Tolerates foot traffic, stays very low (1-3 inches), attracts pollinators. Increasingly popular in Austin sustainable landscapes.",
+      tips: [
+        "Tiny flowers in dense button-shaped clusters (like a tiny pincushion), white aging to pink",
+        "Creeping mat-forming stems with small opposite leaves; spreads aggressively and tolerates mowing"
+      ]
+    },
+    {
+      common: "Lindheimer's Muhly",
+      botanical: "Muhlenbergia lindheimeri",
+      image: "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e1/Muhlenbergia_lindheimeri_%28Lindheimer%27s_muhly%29_%2842841289782%29.jpg/960px-Muhlenbergia_lindheimeri_%28Lindheimer%27s_muhly%29_%2842841289782%29.jpg",
+      bloom: "Silvery-white feathery plumes — fall (Sept-Oct)",
+      why: "Native bunch grass used for texture and movement in Austin landscapes. Evergreen (blue-green year-round), drought tolerant, forms architectural clumps. Used in mass plantings, native gardens, commercial projects. Less showy than Gulf Muhly but tougher.",
+      tips: [
+        "Silvery-gray feathery seed heads (not pink like Gulf Muhly) that catch the light beautifully",
+        "Blue-gray foliage in dense upright clumps 2-3 ft tall; fine-textured leaves"
+      ]
+    },
+    {
+      common: "Mexican Feathergrass",
+      botanical: "Nassella tenuissima",
+      image: "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f0/Nassella_tenuissima_01.jpg/960px-Nassella_tenuissima_01.jpg",
+      bloom: "Wispy green seed heads aging to golden — spring through fall",
+      why: "Ultra-fine textured ornamental grass that moves with the slightest breeze. Used for softness and movement in modern Austin landscapes. Self-seeds aggressively (can be weedy but clients love it). Drought tolerant, evergreen.",
+      tips: [
+        "Hair-fine wispy texture — the finest-textured grass you'll see, moves constantly in wind like flowing hair",
+        "Forms dense clumps of bright green turning golden-tan; seed heads are thread-like and delicate"
+      ]
+    },
+    {
+      common: "Mexican Plum",
+      botanical: "Prunus mexicana",
+      image: "https://upload.wikimedia.org/wikipedia/commons/thumb/5/5f/Prunus_mexicana.jpg/960px-Prunus_mexicana.jpg",
+      bloom: "White flowers — February-March (before leaves), followed by edible purple fruit",
+      why: "Native ornamental tree planted for early spring show. One of the first trees to bloom in Austin, creating clouds of white flowers. Moderate size fits residential/commercial landscapes. Wildlife value (birds eat fruit).",
+      tips: [
+        "White flowers bloom on bare branches in late winter (looks like a snow-covered tree)",
+        "Small plum-like fruits ripen purple in summer; bark has horizontal lines (lenticels) like a cherry tree"
+      ]
+    },
+    {
+      common: "Texas Mountain Laurel",
+      botanical: "Dermatophyllum secundiflorum",
+      image: "https://upload.wikimedia.org/wikipedia/commons/thumb/8/8c/Sophora_secundiflora_flowers.jpg/960px-Sophora_secundiflora_flowers.jpg",
+      bloom: "Purple grape-scented clusters — February-April",
+      why: "Evergreen small tree/large shrub with stunning purple flowers and incredible fragrance (smells like grape Kool-Aid). Used as accent in high-end landscapes. Slow-growing but long-lived. Poisonous seeds (bright red) are distinctive.",
+      tips: [
+        "Grape soda fragrance is unmistakable when in bloom — you'll smell it before you see it",
+        "Thick glossy evergreen leaves, silver-gray on underside; bright red seeds in pods (toxic — don't eat)"
+      ]
+    },
+    {
+      common: "Cedar Elm",
+      botanical: "Ulmus crassifolia",
+      image: "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a4/Ulmus_crassifolia.jpg/960px-Ulmus_crassifolia.jpg",
+      bloom: "Inconspicuous fall flowers — not showy",
+      why: "Native Texas shade tree, extremely tough and drought tolerant. Used in commercial parking lots, street trees, large residential properties. Semi-evergreen (drops some leaves in spring). Handles Austin's limestone soil and heat.",
+      tips: [
+        "Small rough sandpaper-like leaves with double-toothed edges",
+        "Cork-like wings on branches (look for ridges running lengthwise on twigs) — diagnostic feature"
+      ]
+    },
+    {
+      common: "Bald Cypress",
+      botanical: "Taxodium distichum",
+      image: "https://upload.wikimedia.org/wikipedia/commons/thumb/5/53/Bald_Cypress_Tree_next_to_Reelfoot_Lake_Obion_County_TN_2013-10-19_002.jpg/960px-Bald_Cypress_Tree_next_to_Reelfoot_Lake_Obion_County_TN_2013-10-19_002.jpg",
+      bloom: "Cones (not showy) — spring",
+      why: "Large deciduous conifer planted near water features, retention ponds, lakefront properties. Tolerates wet feet (roots can handle standing water) but also drought tolerant once established. Fall color (rusty orange).",
+      tips: [
+        "Feathery light green needles on deciduous branches (loses needles in winter — rare for a conifer)",
+        "Look for 'knees' (woody projections) sticking up from roots near water; furrowed reddish bark"
+      ]
+    },
+    {
+      common: "Nandina / Heavenly Bamboo",
+      botanical: "Nandina domestica",
+      image: "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d1/Nandina_domestica1.jpg/960px-Nandina_domestica1.jpg",
+      bloom: "White flower clusters (spring) followed by bright red berries in winter",
+      why: "Evergreen foundation shrub planted everywhere in Austin — apartment complexes, office parks, residential beds. Zero maintenance, colorful year-round (foliage turns red in winter), upright form. Dwarf varieties stay compact.",
+      tips: [
+        "Compound leaves with leaflets that turn red/burgundy in winter (distinctive bamboo-like appearance)",
+        "Bright red berry clusters in winter are the signature feature; upright unbranched stems"
+      ]
+    },
+    {
+      common: "Knockout Rose",
+      botanical: "Rosa 'Radrazz' (and other Knock Out cultivars)",
+      image: "https://upload.wikimedia.org/wikipedia/commons/thumb/3/31/Knock_Out_rose_bush.JPG/960px-Knock_Out_rose_bush.JPG",
+      bloom: "Pink, red, or white flowers — spring through fall, almost continuous",
+      why: "The most planted landscape rose in America. Used everywhere in Austin residential and commercial landscapes. Disease resistant, heat tolerant, blooms non-stop, requires almost no maintenance. Replaced hybrid tea roses.",
+      tips: [
+        "Glossy burgundy-green foliage (darker than typical roses); rounded shrub form",
+        "Clusters of 3-6 inch flowers in waves from spring to frost; self-cleaning (petals drop on their own)"
+      ]
+    },
+    {
+      common: "Indian Hawthorn",
+      botanical: "Rhaphiolepis indica",
+      image: "https://upload.wikimedia.org/wikipedia/commons/thumb/d/dd/Rhaphiolepis_x_delacourii_1.jpg/960px-Rhaphiolepis_x_delacourii_1.jpg",
+      bloom: "Pink or white flower clusters — spring",
+      why: "Compact evergreen shrub used as foundation planting, low hedge, mass planting. Extremely common in Austin commercial landscapes — office buildings, shopping centers. Takes sun or part shade, drought tolerant.",
+      tips: [
+        "Thick leathery dark green leaves with reddish new growth",
+        "Pink or white flowers in dense clusters; forms a neat rounded mound (2-4 ft); blue-black berries after bloom"
+      ]
+    },
+    {
+      common: "Boxwood",
+      botanical: "Buxus spp. (microphylla, sempervirens)",
+      image: "https://upload.wikimedia.org/wikipedia/commons/thumb/5/58/Buxus_sempervirens_-_K%C3%B6hler%E2%80%93s_Medizinal-Pflanzen-102.jpg/960px-Buxus_sempervirens_-_K%C3%B6hler%E2%80%93s_Medizinal-Pflanzen-102.jpg",
+      bloom: "Insignificant (grown for foliage, not flowers)",
+      why: "Classic formal hedge material. Used for edging, parterres, shaped hedges in high-end residential and commercial landscapes. Evergreen, dense foliage, takes shearing well. Multiple cultivars (Japanese, English, Korean).",
+      tips: [
+        "Tiny glossy evergreen leaves (1/2 inch) densely packed on stems",
+        "Distinct musky smell when you brush against it or trim it; forms dense compact mounds"
+      ]
+    },
+    {
+      common: "Rosemary",
+      botanical: "Salvia rosmarinus (formerly Rosmarinus officinalis)",
+      image: "https://upload.wikimedia.org/wikipedia/commons/thumb/b/b5/Illustration_Rosmarinus_officinalis0.jpg/960px-Illustration_Rosmarinus_officinalis0.jpg",
+      bloom: "Blue, pink, or white flowers — winter through spring",
+      why: "Evergreen culinary herb used as drought-tolerant landscape shrub. Planted in edible landscapes, xeriscapes, herb gardens, Mediterranean-style beds. Edible, fragrant, attracts pollinators, takes heat and neglect.",
+      tips: [
+        "Needle-like aromatic leaves (smells like rosemary when crushed — diagnostic)",
+        "Upright or trailing forms; woody stems; blue flowers clustered along stems in cool season"
+      ]
+    },
+    {
+      common: "Pittosporum / Japanese Mock Orange",
+      botanical: "Pittosporum tobira",
+      image: "https://upload.wikimedia.org/wikipedia/commons/thumb/4/4f/Pittosporum_tobira1.jpg/960px-Pittosporum_tobira1.jpg",
+      bloom: "Creamy white fragrant flowers — spring",
+      why: "Evergreen screening shrub used for hedges, foundation plantings, privacy screens in Austin commercial landscapes. Dense growth, tolerates shade, fragrant blooms smell like orange blossoms. Variegated form also popular.",
+      tips: [
+        "Thick leathery oblong leaves with rounded tips, arranged in whorls at stem ends",
+        "Creamy white flowers with orange-blossom fragrance; forms dense rounded mass (6-10 ft)"
+      ]
+    },
+    {
+      common: "Purple Coneflower / Echinacea",
+      botanical: "Echinacea purpurea",
+      image: "https://upload.wikimedia.org/wikipedia/commons/thumb/f/f6/Echinacea_purpurea_2.jpg/960px-Echinacea_purpurea_2.jpg",
+      bloom: "Purple-pink flowers with orange cone center — summer",
+      why: "Native prairie perennial used in wildflower meadows, native gardens, pollinator plantings. Medicinal herb, attracts butterflies and goldfinches (eat seeds). Drought tolerant once established. Easy from seed.",
+      tips: [
+        "Large daisy-like flowers with drooping pink-purple petals and spiky orange center cone",
+        "Rough hairy leaves; tall stems (2-3 ft); cone persists through winter (birds love the seeds)"
+      ]
+    },
+    {
+      common: "Plumbago",
+      botanical: "Plumbago auriculata",
+      image: "https://upload.wikimedia.org/wikipedia/commons/thumb/1/18/Plumbago_auriculata_-_Cape_leadwort_-_Cape_plumbago_02.jpg/960px-Plumbago_auriculata_-_Cape_leadwort_-_Cape_plumbago_02.jpg",
+      bloom: "Sky blue flowers — spring through fall",
+      why: "Semi-evergreen perennial/shrub with rare true-blue flowers. Used for summer color in Austin landscapes — containers, beds, massing. Heat tolerant, long bloom season, attracts butterflies. Dies back in hard freeze but returns from roots.",
+      tips: [
+        "Sky blue tubular flowers in loose clusters (that true blue color is diagnostic)",
+        "Light green oval leaves; sprawling/mounding habit; sticky seed capsules cling to clothing"
+      ]
+    },
+    {
+      common: "Artemisia 'Powis Castle'",
+      botanical: "Artemisia × 'Powis Castle'",
+      image: "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e8/Artemisia_Powis_Castle_Enfoque_2012-6-16_SierraMadrideESP.jpg/960px-Artemisia_Powis_Castle_Enfoque_2012-6-16_SierraMadrideESP.jpg",
+      bloom: "Insignificant (grown for silver foliage, not flowers)",
+      why: "Silver-foliage perennial used for contrast and texture in Austin xeriscape beds. Softens harsh landscapes, pairs with colorful flowers. Extremely drought tolerant, deer resistant, evergreen (silver-gray year-round).",
+      tips: [
+        "Feathery silver-gray foliage (looks almost white from a distance)",
+        "Aromatic (sage-like smell when crushed); forms soft mounds 2-3 ft; fine-textured lacy leaves"
+      ]
+    },
+    {
+      common: "Gaura / Whirling Butterflies",
+      botanical: "Oenothera lindheimeri (formerly Gaura lindheimeri)",
+      image: "https://upload.wikimedia.org/wikipedia/commons/thumb/4/4e/Gaura_lindheimeri01.jpg/960px-Gaura_lindheimeri01.jpg",
+      bloom: "White or pink flowers — spring through fall",
+      why: "Native Texas perennial with airy flowers that flutter in the breeze like butterflies. Used for soft texture and long bloom in Austin landscapes. Drought tolerant, reseeds, low maintenance. Dies back in winter, returns from roots.",
+      tips: [
+        "Flowers on tall wiry stems (2-4 ft) that move in the slightest breeze — look like hovering butterflies",
+        "Four-petaled white or pink flowers; narrow leaves in basal rosette; tap-rooted (don't transplant)"
+      ]
+    },
+    {
+      common: "Mexican Hat / Ratibida",
+      botanical: "Ratibida columnifera",
+      image: "https://upload.wikimedia.org/wikipedia/commons/thumb/2/2d/Ratibida_columnifera_NPS-1.jpg/960px-Ratibida_columnifera_NPS-1.jpg",
+      bloom: "Red-and-yellow or all-yellow flowers — summer",
+      why: "Native prairie wildflower used in meadow plantings, roadsides, wildflower mixes. Distinctive tall cone shape, drought tolerant, reseeds freely. Used in restoration projects and low-maintenance naturalized areas.",
+      tips: [
+        "Tall columnar center cone (1-2 inches) with drooping petals (looks like a Mexican sombrero)",
+        "Petals are red with yellow tips, or all yellow; tall wiry stems (1-3 ft); deeply lobed leaves"
+      ]
+    },
+    {
+      common: "Bamboo Muhly",
+      botanical: "Muhlenbergia dumosa",
+      image: "https://upload.wikimedia.org/wikipedia/commons/thumb/5/5f/Muhlenbergia_dumosa_1.jpg/960px-Muhlenbergia_dumosa_1.jpg",
+      bloom: "Airy tan seed heads — fall",
+      why: "Bamboo-like evergreen grass used for screening, texture, and movement in modern Austin landscapes. Forms dense vertical clumps (bamboo look without the invasive roots). Takes sun or shade, drought tolerant.",
+      tips: [
+        "Dense upright green canes that look like bamboo (but it's a grass — no woody stems)",
+        "Fine-textured foliage; airy tan seed plumes in fall; forms tight non-running clumps (4-6 ft)"
+      ]
+    },
+    {
+      common: "Crossvine",
+      botanical: "Bignonia capreolata",
+      image: "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a1/Bignonia_capreolata_flower.jpg/960px-Bignonia_capreolata_flower.jpg",
+      bloom: "Orange-red tubular flowers — April-May",
+      why: "Native evergreen vine with spectacular spring bloom. Used on fences, arbors, pergolas in Austin landscapes. Hummingbird magnet, fast-growing, semi-evergreen. Tendrils cling to structures without damage.",
+      tips: [
+        "Trumpet-shaped flowers (2 inches) orange-red outside, yellow inside — hummingbirds swarm them",
+        "Compound leaves with 2 leaflets plus a branched tendril in between (cross-shape when cut — hence 'crossvine')"
+      ]
+    },
+    {
+      common: "Coral Honeysuckle",
+      botanical: "Lonicera sempervirens",
+      image: "https://upload.wikimedia.org/wikipedia/commons/thumb/8/8b/Lonicera_sempervirens.jpg/960px-Lonicera_sempervirens.jpg",
+      bloom: "Coral-red tubular flowers — spring through summer",
+      why: "Native vine (non-invasive, unlike Japanese honeysuckle). Hummingbird favorite, long bloom season, red berries in fall. Used on trellises, mailboxes, fences. Semi-evergreen, drought tolerant once established.",
+      tips: [
+        "Coral-red tubular flowers in clusters (yellow inside); NO fragrance (unlike invasive Japanese honeysuckle)",
+        "Opposite blue-green leaves; uppermost leaf pair fused around stem (diagnostic); red berries follow flowers"
+      ]
+    }
+  ];
+
+  let current = 0;
+  let isFlipped = false;
+
+  function renderCard(idx) {
+    const p = plants[idx];
+    // Reset flip
+    isFlipped = false;
+    document.getElementById('card').classList.remove('flipped');
+
+    // Front
+    document.getElementById('cardImage').src = p.image;
+    document.getElementById('cardImage').alt = p.common + ' — ' + p.botanical;
+
+    // Back
+    document.getElementById('backCommon').textContent = p.common;
+    document.getElementById('backBotanical').textContent = p.botanical;
+    document.getElementById('backBloom').textContent = p.bloom;
+    document.getElementById('backWhy').textContent = p.why;
+
+    const tipsEl = document.getElementById('backTips');
+    tipsEl.innerHTML = '';
+    p.tips.forEach(tip => {
+      const div = document.createElement('div');
+      div.className = 'tip';
+      div.textContent = tip;
+      tipsEl.appendChild(div);
+    });
+
+    // Progress
+    const total = plants.length;
+    const pct = ((idx + 1) / total * 100).toFixed(2);
+    document.getElementById('progressFill').style.width = pct + '%';
+    document.getElementById('progressLabel').textContent = (idx + 1) + ' / ' + total;
+    document.getElementById('cardCounter').textContent = (idx + 1) + ' / ' + total;
+
+    // Nav buttons
+    document.getElementById('btnPrev').disabled = idx === 0;
+    document.getElementById('btnNext').disabled = idx === total - 1;
+  }
+
+  function flipCard() {
+    isFlipped = !isFlipped;
+    document.getElementById('card').classList.toggle('flipped', isFlipped);
+  }
+
+  function nextCard() {
+    if (current < plants.length - 1) {
+      current++;
+      renderCard(current);
+    }
+  }
+
+  function prevCard() {
+    if (current > 0) {
+      current--;
+      renderCard(current);
+    }
+  }
+
+  // Keyboard support
+  document.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight') nextCard();
+    else if (e.key === 'ArrowLeft') prevCard();
+    else if (e.key === ' ') { e.preventDefault(); flipCard(); }
+  });
+
+  // Init
+  renderCard(0);
+</script>
+
+</body>
+</html>
